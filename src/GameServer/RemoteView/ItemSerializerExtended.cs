@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.GameServer.RemoteView;
 
 using System.Runtime.InteropServices;
+using Microsoft.Extensions.DependencyInjection;
 using MUnique.OpenMU.DataModel;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
@@ -41,6 +42,25 @@ public class ItemSerializerExtended : IItemSerializer
         HasSockets = 0x80,
     }
 
+    private readonly RemotePlayer? _player;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ItemSerializerExtended"/> class, without any plugins.
+    /// </summary>
+    public ItemSerializerExtended()
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ItemSerializerExtended"/> class.
+    /// </summary>
+    /// <param name="player">The player who receives the serialized data.</param>
+    [ActivatorUtilitiesConstructor]
+    public ItemSerializerExtended(RemotePlayer player)
+    {
+        this._player = player;
+    }
+
     /// <inheritdoc/>
     public int NeededSpace => 15;
 
@@ -52,6 +72,8 @@ public class ItemSerializerExtended : IItemSerializer
         targetStruct.Group = (byte)item.Definition.Group;
         targetStruct.Number = (ushort)item.Definition.Number;
         targetStruct.Level = item.IsTrainablePet() ? (byte)0 : (byte)item.Level;
+        targetStruct.IsTimeLimited = item.IsTimeLimited();
+        targetStruct.IsExpired = item.IsExpired(DateTime.UtcNow);
         targetStruct.Durability = item.Durability();
         targetStruct.Options = this.GetOptionFlags(item);
 
@@ -101,6 +123,13 @@ public class ItemSerializerExtended : IItemSerializer
             targetStruct.SocketCount = (byte)item.SocketCount;
             targetStruct.SocketBonus = GetSocketBonusByte(item);
             SetSocketBytes(targetStruct.Sockets, item);
+        }
+
+        if (this._player?.GameContext.PlugInManager?.GetPlugInPoint<IExtendedItemSerializedPlugIn>() is { } plugInPoint)
+        {
+            var args = new ExtendedItemSerializedArgs(targetStruct.Length);
+            plugInPoint.ItemSerialized(target, item, args);
+            return args.Length;
         }
 
         return targetStruct.Length;
@@ -221,7 +250,9 @@ public class ItemSerializerExtended : IItemSerializer
     /// Layout:
     ///   Group:  4 bit
     ///   Number: 12 bit
-    ///   Level:  8 bit
+    ///   Level:  6 bit
+    ///   TimeLimited: 1 bit (0x40 of the level byte), a period item of the client
+    ///   Expired: 1 bit (0x80 of the level byte), an expired period item
     ///   Dura:   8 bit
     ///   OptFlags: 8 bit
     ///     HasOpt
@@ -247,6 +278,10 @@ public class ItemSerializerExtended : IItemSerializer
     /// </summary>
     private readonly ref struct ItemStruct(Span<byte> data)
     {
+        private const byte LevelMask = 0x3F;
+        private const byte TimeLimitedFlag = 0x40;
+        private const byte ExpiredFlag = 0x80;
+
         private readonly Span<byte> _data = data;
 
         public byte Group
@@ -279,10 +314,31 @@ public class ItemSerializerExtended : IItemSerializer
             }
         }
 
+        /// <summary>
+        /// Gets or sets the item level. Setting it clears the flags of the level byte, so they're set afterwards.
+        /// </summary>
         public byte Level
         {
-            get => this._data[2];
-            set => this._data[2] = value;
+            get => (byte)(this._data[2] & LevelMask);
+            set => this._data[2] = (byte)(value & LevelMask);
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the item is time-limited.
+        /// </summary>
+        public bool IsTimeLimited
+        {
+            get => (this._data[2] & TimeLimitedFlag) != 0;
+            set => this._data[2] = value ? (byte)(this._data[2] | TimeLimitedFlag) : (byte)(this._data[2] & ~TimeLimitedFlag);
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the time-limited item is expired.
+        /// </summary>
+        public bool IsExpired
+        {
+            get => (this._data[2] & ExpiredFlag) != 0;
+            set => this._data[2] = value ? (byte)(this._data[2] | ExpiredFlag) : (byte)(this._data[2] & ~ExpiredFlag);
         }
 
         public byte Durability

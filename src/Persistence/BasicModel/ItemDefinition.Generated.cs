@@ -224,6 +224,24 @@ public partial class ItemDefinition : MUnique.OpenMU.DataModel.Configuration.Ite
     }
 
     /// <summary>
+    /// Gets the raw object of <see cref="SocketCountTable" />.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonPropertyName("socketCountTable")]
+    public WeightedValueTable RawSocketCountTable
+    {
+        get => base.SocketCountTable as WeightedValueTable;
+        set => base.SocketCountTable = value;
+    }
+
+    /// <inheritdoc/>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public override MUnique.OpenMU.DataModel.Configuration.WeightedValueTable SocketCountTable
+    {
+        get => base.SocketCountTable;
+        set => base.SocketCountTable = value;
+    }
+
+    /// <summary>
     /// Gets the raw object of <see cref="Skill" />.
     /// </summary>
     [System.Text.Json.Serialization.JsonPropertyName("skill")]
@@ -262,6 +280,12 @@ public partial class ItemDefinition : MUnique.OpenMU.DataModel.Configuration.Ite
         var baseObject = obj as IIdentifiable;
         if (baseObject != null)
         {
+            if (baseObject.Id == Guid.Empty && this.Id == Guid.Empty)
+            {
+                // Objects without an id yet (e.g. new ones which are not saved) are only equal to themselves.
+                return ReferenceEquals(this, baseObject);
+            }
+
             return baseObject.Id == this.Id;
         }
 

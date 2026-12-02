@@ -109,6 +109,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     public async ValueTask<HitInfo?> AttackByAsync(IAttacker attacker, SkillEntry? skill, bool isCombo, double damageFactor = 1.0, bool? isFinalStreakHit = null)
     {
         if (this.Definition.ObjectKind == NpcObjectKind.Guard
+            || !this.IsAlive
             || this.IsAttackBlockedBySafezone(attacker)
             || !this.CanBeAttackedBy(attacker))
         {
@@ -145,7 +146,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
 
             if (attacker is Player player)
             {
-                await player.AfterHitTargetAsync(this.Attributes[Stats.DefensePvm], skill?.Skill?.DamageType).ConfigureAwait(false);
+                await player.AfterHitTargetAsync(this.Attributes[Stats.DefensePvm], skill).ConfigureAwait(false);
 
                 if (this.IsAlive && Rand.NextRandomBool(player.Attributes![Stats.MaceMasteryStunChance]))
                 {
@@ -155,7 +156,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
 
             if (attacker as IPlayerSurrogate is { } playerSurrogate)
             {
-                await playerSurrogate.Owner.DecreaseRavenDurabilityAfterHitAsync(hitInfo.TotalDamage).ConfigureAwait(false);
+                await playerSurrogate.AfterHitTargetAsync(hitInfo.TotalDamage).ConfigureAwait(false);
             }
         }
 
@@ -163,13 +164,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     }
 
     /// <inheritdoc />
-    public abstract ValueTask ReflectDamageAsync(IAttacker reflector, uint damage);
-
-    /// <inheritdoc />
-    public abstract ValueTask ApplyPoisonDamageAsync(IAttacker initialAttacker, uint damage);
-
-    /// <inheritdoc />
-    public abstract ValueTask ApplyBleedingDamageAsync(IAttacker initialAttacker, uint damage);
+    public abstract ValueTask ApplyDamageAsync(IAttacker attacker, uint damage, DamageAttributes damageAttributes);
 
     /// <inheritdoc/>
     public ValueTask KillInstantlyAsync()
@@ -443,9 +438,9 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
         // so that money follows the same distribution as the experience it is derived from.
         var shares = MoneyDistribution.CreateShares(amount, experienceShares);
 
-        // We don't drop money in Devil Square, etc.
-        var shouldDropMoney = killer.GameContext.Configuration.ShouldDropMoney && killer.CurrentMiniGame is null;
-        if (!shouldDropMoney)
+        // Mini games aren't special here: where an event gives no zen for its monsters (e.g. Devil Square),
+        // its maps or monsters have no money drop configured (see MonsterDefinition.DropsNoZen).
+        if (!killer.GameContext.Configuration.ShouldDropMoney)
         {
             if (killer.Party is { } party)
             {

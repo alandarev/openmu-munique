@@ -192,6 +192,12 @@
   <data name="TheValueMustNotContain" xml:space="preserve">
     <value>{0}: o valor não deve conter "{1}".</value>
   </data>
+  <data name="ShowAllLanguages" xml:space="preserve">
+    <value>Mostrar todos os idiomas</value>
+  </data>
+  <data name="ShowSelectedLanguageOnly" xml:space="preserve">
+    <value>Mostrar apenas o idioma selecionado</value>
+  </data>
   <data name="PleaseSelectItemDefinition" xml:space="preserve">
     <value>&lt;Selecione uma definição&gt;</value>
   </data>
@@ -276,8 +282,8 @@
   <data name="DiscardEntryQuestion" xml:space="preserve">
     <value>No momento você está criando um '{0}'. Você quer descartá-lo e começar um novo?</value>
   </data>
-  <data name="Refresh" xml:space="preserve">
-    <value>Atualizar</value>
+  <data name="Reload" xml:space="preserve">
+    <value>Recarregar</value>
   </data>
   <data name="ToggleTheme" xml:space="preserve">
     <value>Alternar tema</value>
@@ -295,7 +301,7 @@
     <value>Automático (sistema)</value>
   </data>
   <data name="MapEditorShortcutPan" xml:space="preserve">
-    <value>Clique no espaço vazio e arraste para deslocar o mapa</value>
+    <value>Clique com o botão do meio e arraste para deslocar o mapa</value>
   </data>
   <data name="MapEditorShortcutDrag" xml:space="preserve">
     <value>CTRL + Clique no objeto para arrastá-lo</value>
@@ -523,10 +529,6 @@ Nível: {2} - {3}</value>
   <data name="FileLoaded" xml:space="preserve">
     <value>Carregado {0} com {1} bytes.</value>
   </data>
-  <data name="PaginationItems" xml:space="preserve"><value>{0} itens</value></data>
-  <data name="PaginationPage" xml:space="preserve"><value>Página {0} de {1}</value></data>
-  <data name="FirstPage" xml:space="preserve"><value>Primeira página</value></data>
-  <data name="LastPage" xml:space="preserve"><value>Última página</value></data>
   <data name="InvalidNumber" xml:space="preserve"><value>O campo {0} deve ser um número.</value></data>
   <data name="MonsterLabel" xml:space="preserve"><value>Monstro</value></data>
   <data name="MapsLabel" xml:space="preserve"><value>Mapas</value></data>
@@ -667,5 +669,26 @@ Nível: {2} - {3}</value>
   </data>
   <data name="ZoomOut" xml:space="preserve">
     <value>Diminuir zoom</value>
+  </data>
+  <data name="ItemEdit_IsTimeLimited" xml:space="preserve">
+    <value>Tempo limitado</value>
+  </data>
+  <data name="ItemEdit_ExpiresAt" xml:space="preserve">
+    <value>Expira em (UTC)</value>
+  </data>
+  <data name="ItemEdit_CannotBeTimeLimited" xml:space="preserve">
+    <value>Este item não pode ter tempo limitado: apenas um item que é equipado, não é consumido e pode ser descartado ou vendido a um NPC após expirar.</value>
+  </data>
+  <data name="ActivatePlugInTitle" xml:space="preserve">
+    <value>Ativar plugin</value>
+  </data>
+  <data name="DeactivatePlugInTitle" xml:space="preserve">
+    <value>Desativar plugin</value>
+  </data>
+  <data name="ActivatePlugInQuestion" xml:space="preserve">
+    <value>Deseja ativar o plugin "{0}"?</value>
+  </data>
+  <data name="DeactivatePlugInQuestion" xml:space="preserve">
+    <value>Deseja desativar o plugin "{0}"?</value>
   </data>
 </root>

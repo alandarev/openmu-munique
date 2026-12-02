@@ -26,6 +26,10 @@ public class PickupItemAction
 
     private static readonly ConditionalWeakTable<Player, StrongBox<long>> LastRefusalLogs = new();
 
+    private static readonly TimeSpan OwnerOnlyNoticeInterval = TimeSpan.FromSeconds(3);
+
+    private static readonly ConditionalWeakTable<Player, StrongBox<long>> LastOwnerOnlyNotices = new();
+
     /// <summary>
     /// Pickups the item.
     /// </summary>
@@ -34,6 +38,13 @@ public class PickupItemAction
     public async ValueTask PickupItemAsync(Player player, ushort dropId)
     {
         var droppedLocateable = player.CurrentMap?.GetDrop(dropId);
+        if (droppedLocateable is not null && player.PlayerState.CurrentState.IsTradeOpened())
+        {
+            // See PlayerState.IsTradeOpened why the inventory can't change during a trade.
+            LogRefusal(player, droppedLocateable, "trade is opened");
+            await player.InvokeViewPlugInAsync<IItemPickUpFailedPlugIn>(p => p.ItemPickUpFailedAsync(ItemPickFailReason.General)).ConfigureAwait(false);
+            return;
+        }
 
         switch (droppedLocateable)
         {
@@ -49,9 +60,15 @@ public class PickupItemAction
                             : "nobody could take the money (no eligible party member)";
                     LogRefusal(player, droppedMoney, refusalReason);
 
-                    // The client shows "carrying too much zen" for this reason, instead of the generic "can't pick that up".
-                    var reason = moneyLimitReached ? ItemPickFailReason.MaximumInventoryMoneyReached : ItemPickFailReason.General;
-                    await player.InvokeViewPlugInAsync<IItemPickUpFailedPlugIn>(p => p.ItemPickUpFailedAsync(reason)).ConfigureAwait(false);
+                    // The protocol has no failure reason for the money limit: the code of MaximumInventoryMoneyReached
+                    // (254) is the one of the money update, which carries the new amount. A client which gets it without
+                    // the amount drops the reply and keeps waiting for the pick up to finish, so it doesn't pick up
+                    // anything else. So the reply is the general failure, and a message tells the reason.
+                    await player.InvokeViewPlugInAsync<IItemPickUpFailedPlugIn>(p => p.ItemPickUpFailedAsync(ItemPickFailReason.General)).ConfigureAwait(false);
+                    if (moneyLimitReached)
+                    {
+                        await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.MoneyPickupLimitReached)).ConfigureAwait(false);
+                    }
                 }
 
                 break;
@@ -111,6 +128,26 @@ public class PickupItemAction
 
             lastLogged.Value = now;
             return LogLevel.Information;
+        }
+    }
+
+    /// <summary>
+    /// Returns <c>true</c> at most once per <see cref="OwnerOnlyNoticeInterval"/> for the player.
+    /// </summary>
+    /// <param name="player">The player who tried to pick up an owner only drop of somebody else.</param>
+    internal static bool TryStartOwnerOnlyNotice(Player player)
+    {
+        var now = Environment.TickCount64;
+        var last = LastOwnerOnlyNotices.GetValue(player, _ => new StrongBox<long>(now - (long)OwnerOnlyNoticeInterval.TotalMilliseconds));
+        lock (last)
+        {
+            if (now - last.Value < OwnerOnlyNoticeInterval.TotalMilliseconds)
+            {
+                return false;
+            }
+
+            last.Value = now;
+            return true;
         }
     }
 
@@ -230,6 +267,19 @@ public class PickupItemAction
             && !droppedItem.IsPlayerAnOwner(player))
         {
             return await RejectAsync(player, droppedItem, nameof(PlayerMessage.ItemDoesNotBelongToYou)).ConfigureAwait(false);
+        }
+
+        if (!droppedItem.IsPlayerAnOwner(player) && droppedItem.OwnerOnly)
+        {
+            // The refusal in the dropped item is silent, so without a message the player thinks the pick up is broken.
+            // The client can send requests continuously, so the message is limited to one per interval and player.
+            if (TryStartOwnerOnlyNotice(player))
+            {
+                return await RejectAsync(player, droppedItem, nameof(PlayerMessage.ItemDoesNotBelongToYou)).ConfigureAwait(false);
+            }
+
+            LogRefusal(player, droppedItem, "owner only drop of another player");
+            return (false, null);
         }
 
         if (!droppedItem.IsPlayerAnOwner(player) && droppedItem.IsOwnerPickupPriorityActive)

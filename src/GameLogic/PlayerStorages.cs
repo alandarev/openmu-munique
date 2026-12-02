@@ -1,9 +1,10 @@
-// <copyright file="PlayerStorages.cs" company="MUnique">
+﻿// <copyright file="PlayerStorages.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
 namespace MUnique.OpenMU.GameLogic;
 
+using MUnique.OpenMU.GameLogic.PlayerActions.Trade;
 using MUnique.OpenMU.GameLogic.WaitingItems;
 using MUnique.OpenMU.Persistence;
 
@@ -74,8 +75,16 @@ internal sealed class PlayerStorages
 
             if (this.BackupInventory is { } backupInventory)
             {
-                await this.RestoreBackupInventoryAsync(inventory, backupInventory).ConfigureAwait(false);
-                return;
+                if (this.IsBackupInventoryRequired())
+                {
+                    await this.RestoreBackupInventoryAsync(inventory, backupInventory).ConfigureAwait(false);
+                    return;
+                }
+
+                // The backup is a leftover of a dialog which was closed without notice. Restoring it would
+                // bring back items which were sold or dropped in the meantime, and remove everything
+                // which was picked up or bought since then.
+                this.BackupInventory = null;
             }
 
             if (this.TemporaryStorage is not { ItemStorage.Items.Count: > 0 } temporaryStorage)
@@ -208,6 +217,18 @@ internal sealed class PlayerStorages
         return new Storage(size, account.Vault);
     }
 
+    /// <summary>
+    /// Determines whether the <see cref="BackupInventory"/> still belongs to an unfinished
+    /// crafting or trade, which means that items are waiting in the temporary storage
+    /// or a trade is still in progress.
+    /// </summary>
+    /// <returns><c>true</c>, if the inventory has to be restored from the backup; otherwise, <c>false</c>.</returns>
+    private bool IsBackupInventoryRequired()
+    {
+        return this.TemporaryStorage is { ItemStorage.Items.Count: > 0 }
+               || this._player.TradingPartner is not null;
+    }
+
     private async ValueTask RestoreBackupInventoryAsync(IInventoryStorage inventory, BackupItemStorage backupInventory)
     {
         inventory.Clear();
@@ -228,7 +249,10 @@ internal sealed class PlayerStorages
             }
         }
 
-        inventory.ItemStorage.Money = backupInventory.Money;
+        // Only the zen of the trade window goes back. Restoring the zen of the backup instead would
+        // revert every other change of the balance since the backup was created.
+        inventory.ItemStorage.Money = BaseTradeAction.MoneyAfterReturn(inventory.ItemStorage.Money, this._player.TradingMoney);
+        this._player.TradingMoney = 0;
         this.BackupInventory = null;
         this.TemporaryStorage = null;
     }

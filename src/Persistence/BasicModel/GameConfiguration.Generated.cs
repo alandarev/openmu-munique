@@ -173,6 +173,27 @@ public partial class GameConfiguration : MUnique.OpenMU.DataModel.Configuration.
     }
 
     /// <summary>
+    /// Gets the raw collection of <see cref="WeightedValueTables" />.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonPropertyName("weightedValueTables")]
+    public ICollection<WeightedValueTable> RawWeightedValueTables { get; } = new List<WeightedValueTable>();
+    
+    /// <inheritdoc/>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public override ICollection<MUnique.OpenMU.DataModel.Configuration.WeightedValueTable> WeightedValueTables
+    {
+        get => base.WeightedValueTables ??= new CollectionAdapter<MUnique.OpenMU.DataModel.Configuration.WeightedValueTable, WeightedValueTable>(this.RawWeightedValueTables);
+        protected set
+        {
+            this.WeightedValueTables.Clear();
+            foreach (var item in value)
+            {
+                this.WeightedValueTables.Add(item);
+            }
+        }
+    }
+
+    /// <summary>
     /// Gets the raw collection of <see cref="ItemStatProfiles" />.
     /// </summary>
     [System.Text.Json.Serialization.JsonPropertyName("itemStatProfiles")]
@@ -583,6 +604,12 @@ public partial class GameConfiguration : MUnique.OpenMU.DataModel.Configuration.
         var baseObject = obj as IIdentifiable;
         if (baseObject != null)
         {
+            if (baseObject.Id == Guid.Empty && this.Id == Guid.Empty)
+            {
+                // Objects without an id yet (e.g. new ones which are not saved) are only equal to themselves.
+                return ReferenceEquals(this, baseObject);
+            }
+
             return baseObject.Id == this.Id;
         }
 

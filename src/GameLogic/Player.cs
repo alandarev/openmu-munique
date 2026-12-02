@@ -750,7 +750,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
             this.ReleaseSkillList();
 
-            if (this.DuelRoom is { State: DuelState.DuelStarted } duelRoom)
+            // A spectator leaving the world must not cancel the duel it was watching.
+            if (this.DuelRoom is { State: DuelState.DuelStarted } duelRoom && duelRoom.IsDuelist(this))
             {
                 await duelRoom.CancelDuelAsync().ConfigureAwait(false);
                 if (this.GameContext.Configuration.DuelConfiguration?.Exit is { } exit)
@@ -769,6 +770,11 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         else
         {
             this._selectedCharacter = character;
+            if (this._account is { } enteredAccount)
+            {
+                enteredAccount.LastSeenDate = DateTime.UtcNow;
+            }
+
             await this.OnPlayerEnteredWorldAsync().ConfigureAwait(false);
             await this.PlayerEnteredWorld.SafeInvokeAsync(this).ConfigureAwait(false);
 
@@ -811,7 +817,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             throw new InvalidOperationException("AttributeSystem not set.");
         }
 
-        if (this.IsAttackBlockedBySafezone(attacker)
+        if (!this.IsAlive
+            || this.IsAttackBlockedBySafezone(attacker)
             || this.IsAttackPreventedByPlugIns(attacker))
         {
             return null;
@@ -857,6 +864,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             await this.MagicEffectList.ClearAllEffectsProducingSpecificStatAsync(Stats.IsAsleep).ConfigureAwait(false);
         }
 
+        this.Attributes[Stats.CurrentHealth] -= this.Attributes[Stats.HealthLossAfterHit];
         if (Rand.NextRandomBool(this.Attributes[Stats.FullyRecoverHealthAfterHitChance]))
         {
             this.Attributes[Stats.CurrentHealth] = this.Attributes[Stats.MaximumHealth];
@@ -876,12 +884,12 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
         if (attacker as IPlayerSurrogate is { } playerSurrogate)
         {
-            await playerSurrogate.Owner.DecreaseRavenDurabilityAfterHitAsync(hitInfo.TotalDamage).ConfigureAwait(false);
+            await playerSurrogate.AfterHitTargetAsync(hitInfo.TotalDamage, this).ConfigureAwait(false);
         }
 
         if (attacker is Player attackerPlayer)
         {
-            await attackerPlayer.AfterHitTargetAsync(this.Attributes[Stats.DefenseFinal], skill?.Skill?.DamageType).ConfigureAwait(false);
+            await attackerPlayer.AfterHitTargetAsync(this.Attributes[Stats.DefenseFinal], skill, this).ConfigureAwait(false);
 
             if (this.IsAlive && Rand.NextRandomBool(attackerPlayer.Attributes![Stats.MaceMasteryStunChance]))
             {
@@ -896,30 +904,41 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// Is called after the player successfully hit a target.
     /// </summary>
     /// <param name="targetDefense">The target's defense.</param>
-    /// <param name="damageType">The damage type.</param>
-    public async ValueTask AfterHitTargetAsync(float targetDefense, DamageType? damageType)
+    /// <param name="skill">The attacking skill.</param>
+    /// <param name="target">The target player.</param>
+    public async ValueTask AfterHitTargetAsync(float targetDefense, SkillEntry? skill, Player? target = null)
     {
-        this.Attributes![Stats.CurrentHealth] = Math.Max(this.Attributes[Stats.CurrentHealth] - this.Attributes[Stats.HealthLossAfterHit], 1);
+        var healthToll = this.Attributes![Stats.HealthLossAfterDealtHit] + (target?.Attributes?[Stats.HealthLossInflictedOnAttacker] ?? 0);
+        if (skill?.EnsureSkillAttributes(this.Attributes) is { } skillAttributes && skillAttributes[Stats.SkillHealthLossAfterDealtHit] > 0)
+        {
+            healthToll += skillAttributes[Stats.SkillHealthLossAfterDealtHit];
+        }
 
-        await this.DecreaseWeaponDurabilityAfterHitAsync(targetDefense, damageType ?? DamageType.Physical).ConfigureAwait(false);
-    }
+        this.Attributes[Stats.CurrentHealth] -= healthToll;
+        if (this.Attributes[Stats.CurrentHealth] < 1)
+        {
+            this.LastDeath = new DeathInformation(0, string.Empty, default, 0);
+            await this.OnDeathAsync(null).ConfigureAwait(false);
+        }
 
-    /// <inheritdoc/>
-    public ValueTask ReflectDamageAsync(IAttacker reflector, uint damage)
-    {
-        return this.HitAsync(this.GetHitInfo(damage, DamageAttributes.Reflected, reflector), reflector, null);
+        await this.DecreaseWeaponDurabilityAfterHitAsync(targetDefense, skill?.Skill?.DamageType ?? DamageType.Physical).ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
     public ValueTask ApplyPoisonDamageAsync(IAttacker initialAttacker, uint damage)
     {
+        if (initialAttacker is Player)
+        {
+            return this.HitAsync(new HitInfo(0, damage, DamageAttributes.Poison), initialAttacker, null);
+        }
+
         return this.HitAsync(new HitInfo(damage, 0, DamageAttributes.Poison), initialAttacker, null);
     }
 
     /// <inheritdoc/>
-    public ValueTask ApplyBleedingDamageAsync(IAttacker initialAttacker, uint damage)
+    public ValueTask ApplyDamageAsync(IAttacker attacker, uint damage, DamageAttributes damageAttributes = DamageAttributes.Undefined)
     {
-        return this.HitAsync(this.GetHitInfo(damage, DamageAttributes.Undefined, initialAttacker), initialAttacker, null);
+        return this.HitAsync(this.GetHitInfo(damage, damageAttributes, attacker), attacker, null);
     }
 
     /// <summary>
@@ -1419,6 +1438,11 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
         await this.MagicEffectList.ClearAllEffectsAsync().ConfigureAwait(false);
 
+        if (this._account is { } leavingAccount)
+        {
+            leavingAccount.LastSeenDate = DateTime.UtcNow;
+        }
+
         try
         {
             await this.SaveProgressAsync().ConfigureAwait(false);
@@ -1856,9 +1880,10 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             await this.OnDeathAsync(attacker).ConfigureAwait(false);
         }
 
-        if (hitInfo.Attributes.HasFlag(DamageAttributes.Poison))
+        if (hitInfo.Attributes.HasFlag(DamageAttributes.Poison)
+            || hitInfo.Attributes.HasFlag(DamageAttributes.Bleed))
         {
-            // Poison Damage does not reflect to the attacker.
+            // Neither Poison nor Bleed damage reflect to the attacker.
             return;
         }
 
@@ -1913,6 +1938,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         }
 
         await this._movement.StopWalkingAsync().ConfigureAwait(false);
+        await this.ResetPetBehaviorAsync().ConfigureAwait(false);
         this.IsAlive = false;
         this._respawnAfterDeathCts = new CancellationTokenSource();
         await this.ForEachWorldObserverAsync<IObjectGotKilledPlugIn>(p => p.ObjectGotKilledAsync(this, killer), true).ConfigureAwait(false);
