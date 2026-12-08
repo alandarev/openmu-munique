@@ -63,6 +63,12 @@ public class QuestCompletionAction
             return;
         }
 
+        if (!activeQuest.HasAvailableRewards())
+        {
+            player.Logger.LogDebug("Failed, quest {0}/{1} rewards a skill which isn't available.", activeQuest.Group, activeQuest.Number);
+            return;
+        }
+
         // An item reward without item would throw while the rewards are added, after the items were taken.
         if (activeQuest.Rewards.Any(reward => reward.RewardType == QuestRewardType.Item && reward.ItemReward is null))
         {
@@ -160,6 +166,9 @@ public class QuestCompletionAction
                 {
                     attribute = player.PersistenceContext.CreateNew<StatAttribute>(reward.AttributeReward, 0);
                     player.SelectedCharacter.Attributes.Add(attribute);
+
+                    // The attribute system of the player read the stats of the character when it entered the game.
+                    player.Attributes?.TryAddStatAttribute(attribute);
                 }
 
                 attribute.Value += reward.Value;
@@ -182,10 +191,13 @@ public class QuestCompletionAction
                 }
                 else if (player.CurrentMap is { } currentMap)
                 {
-                    await currentMap.AddAsync(new DroppedItem(item, player.Position, currentMap, player, player.GetAsEnumerable())).ConfigureAwait(false);
+                    var (droppedItem, wasPersisted) = player.ReleaseItemForDrop(item);
+                    await currentMap.AddAsync(new DroppedItem(droppedItem, player.Position, currentMap, player, player.GetAsEnumerable(), wasPersisted)).ConfigureAwait(false);
                 }
                 else
                 {
+                    // Not saved, so that it doesn't stay on the database without a storage.
+                    player.PersistenceContext.Detach(item);
                     player.Logger.LogWarning("Quest reward item {Item} of player {Player} is lost: the inventory is full and the player is on no map.", item, player);
                 }
 

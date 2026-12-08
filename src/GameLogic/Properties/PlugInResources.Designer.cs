@@ -3805,24 +3805,6 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Handles the fire scream skill of the dark lord class. Based on a chance, it does an additional damage (explosion) to any targets in a radius which origin is the target itself..
-        /// </summary>
-        public static string FireScreamSkillPlugIn_Description {
-            get {
-                return ResourceManager.GetString("FireScreamSkillPlugIn_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Fire scream skill.
-        /// </summary>
-        public static string FireScreamSkillPlugIn_Name {
-            get {
-                return ResourceManager.GetString("FireScreamSkillPlugIn_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Handles the force skill of the dark lord..
         /// </summary>
         public static string ForceSkillAction_Description {
@@ -5151,6 +5133,42 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string ItemUpgradeConfiguration_SuccessChanceBoost_Name {
             get {
                 return ResourceManager.GetString("ItemUpgradeConfiguration_SuccessChanceBoost_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opens a gate to the next level of Kalima for the killer and his party, when an Illusion of Kundun is killed on Kalima 1 to 5..
+        /// </summary>
+        public static string KalimaGateOnKundunKilledPlugIn_Description {
+            get {
+                return ResourceManager.GetString("KalimaGateOnKundunKilledPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kalima gate after the Illusion of Kundun.
+        /// </summary>
+        public static string KalimaGateOnKundunKilledPlugIn_Name {
+            get {
+                return ResourceManager.GetString("KalimaGateOnKundunKilledPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Monster numbers of the Illusions of Kundun.
+        /// </summary>
+        public static string KalimaGateOnKundunKilledPlugInConfiguration_IllusionOfKundunNumbers_Name {
+            get {
+                return ResourceManager.GetString("KalimaGateOnKundunKilledPlugInConfiguration_IllusionOfKundunNumbers_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delay until the gate warps.
+        /// </summary>
+        public static string KalimaGateOnKundunKilledPlugInConfiguration_WarpDelay_Name {
+            get {
+                return ResourceManager.GetString("KalimaGateOnKundunKilledPlugInConfiguration_WarpDelay_Name", resourceCulture);
             }
         }
         
@@ -6739,25 +6757,6 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Defines the value which is additionally recovered. From this value, the character level is subtracted..
-        /// </summary>
-        public static string RecoverConsumeHandlerConfiguration_AdditionalRecoverMinusCharacterLevel_Description {
-            get {
-                return ResourceManager.GetString(("RecoverConsumeHandlerConfiguration_AdditionalRecoverMinusCharacterLevel_Descripti" +
-                        "on"), resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Additional recover minus character level.
-        /// </summary>
-        public static string RecoverConsumeHandlerConfiguration_AdditionalRecoverMinusCharacterLevel_Name {
-            get {
-                return ResourceManager.GetString("RecoverConsumeHandlerConfiguration_AdditionalRecoverMinusCharacterLevel_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to The cooldown time for the next consumption..
         /// </summary>
         public static string RecoverConsumeHandlerConfiguration_CooldownTime_Description {
@@ -6772,24 +6771,6 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string RecoverConsumeHandlerConfiguration_CooldownTime_Name {
             get {
                 return ResourceManager.GetString("RecoverConsumeHandlerConfiguration_CooldownTime_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to A value between 0 and 1 (exclusive). 1 would mean that the recover works instantly since level 1..
-        /// </summary>
-        public static string RecoverConsumeHandlerConfiguration_RecoverDelayReductionByPotionLevel_Description {
-            get {
-                return ResourceManager.GetString("RecoverConsumeHandlerConfiguration_RecoverDelayReductionByPotionLevel_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Recover delay reduction by potion level.
-        /// </summary>
-        public static string RecoverConsumeHandlerConfiguration_RecoverDelayReductionByPotionLevel_Name {
-            get {
-                return ResourceManager.GetString("RecoverConsumeHandlerConfiguration_RecoverDelayReductionByPotionLevel_Name", resourceCulture);
             }
         }
         
@@ -6817,6 +6798,24 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string RecoverConsumeHandlerConfiguration_RecoverSteps_Name {
             get {
                 return ResourceManager.GetString("RecoverConsumeHandlerConfiguration_RecoverSteps_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Recover steps for item level 1.
+        /// </summary>
+        public static string RecoverConsumeHandlerConfiguration_RecoverStepsForItemLevelOne_Name {
+            get {
+                return ResourceManager.GetString("RecoverConsumeHandlerConfiguration_RecoverStepsForItemLevelOne_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The recovery steps used for items at level 1..
+        /// </summary>
+        public static string RecoverConsumeHandlerConfiguration_RecoverStepsForItemLevelOne_Description {
+            get {
+                return ResourceManager.GetString("RecoverConsumeHandlerConfiguration_RecoverStepsForItemLevelOne_Description", resourceCulture);
             }
         }
         
@@ -7010,6 +7009,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Required level tiers.
+        /// </summary>
+        public static string ResetConfiguration_RequiredLevelTiers_Name {
+            get {
+                return ResourceManager.GetString("ResetConfiguration_RequiredLevelTiers_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Required money.
         /// </summary>
         public static string ResetConfiguration_RequiredMoney_Name {
@@ -7114,6 +7122,24 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string ResetItemCostTier_RequiredItemAmount_Name {
             get {
                 return ResourceManager.GetString("ResetItemCostTier_RequiredItemAmount_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Minimum reset count.
+        /// </summary>
+        public static string ResetLevelTier_MinimumResetCount_Name {
+            get {
+                return ResourceManager.GetString("ResetLevelTier_MinimumResetCount_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Required level.
+        /// </summary>
+        public static string ResetLevelTier_RequiredLevel_Name {
+            get {
+                return ResourceManager.GetString("ResetLevelTier_RequiredLevel_Name", resourceCulture);
             }
         }
         
@@ -9084,5 +9110,161 @@ namespace MUnique.OpenMU.GameLogic.Properties {
 
         /// <summary>Gets the localized TalismanOfMobilityConsumeHandlerPlugIn_Name text.</summary>
         public static string TalismanOfMobilityConsumeHandlerPlugIn_Name => ResourceManager.GetString("TalismanOfMobilityConsumeHandlerPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantConfiguration_Price_Caption text.</summary>
+        public static string MossMerchantConfiguration_Price_Caption => ResourceManager.GetString("MossMerchantConfiguration_Price_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantConfiguration_RewardGroups_Caption text.</summary>
+        public static string MossMerchantConfiguration_RewardGroups_Caption => ResourceManager.GetString("MossMerchantConfiguration_RewardGroups_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantConfiguration_RewardGroups_Description text.</summary>
+        public static string MossMerchantConfiguration_RewardGroups_Description => ResourceManager.GetString("MossMerchantConfiguration_RewardGroups_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantPlugIn_Description text.</summary>
+        public static string MossMerchantPlugIn_Description => ResourceManager.GetString("MossMerchantPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantPlugIn_Name text.</summary>
+        public static string MossMerchantPlugIn_Name => ResourceManager.GetString("MossMerchantPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardGroup_MossItemGroup_Caption text.</summary>
+        public static string MossRewardGroup_MossItemGroup_Caption => ResourceManager.GetString("MossRewardGroup_MossItemGroup_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardGroup_MossItemGroup_Description text.</summary>
+        public static string MossRewardGroup_MossItemGroup_Description => ResourceManager.GetString("MossRewardGroup_MossItemGroup_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardGroup_MossItemNumber_Caption text.</summary>
+        public static string MossRewardGroup_MossItemNumber_Caption => ResourceManager.GetString("MossRewardGroup_MossItemNumber_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardGroup_MossItemNumber_Description text.</summary>
+        public static string MossRewardGroup_MossItemNumber_Description => ResourceManager.GetString("MossRewardGroup_MossItemNumber_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardGroup_Rewards_Caption text.</summary>
+        public static string MossRewardGroup_Rewards_Caption => ResourceManager.GetString("MossRewardGroup_Rewards_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardGroup_Rewards_Description text.</summary>
+        public static string MossRewardGroup_Rewards_Description => ResourceManager.GetString("MossRewardGroup_Rewards_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_AdditionalOptionChancePercentage_Caption text.</summary>
+        public static string MossRewardItem_AdditionalOptionChancePercentage_Caption => ResourceManager.GetString("MossRewardItem_AdditionalOptionChancePercentage_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_AdditionalOptionChancePercentage_Description text.</summary>
+        public static string MossRewardItem_AdditionalOptionChancePercentage_Description => ResourceManager.GetString("MossRewardItem_AdditionalOptionChancePercentage_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_Announce_Caption text.</summary>
+        public static string MossRewardItem_Announce_Caption => ResourceManager.GetString("MossRewardItem_Announce_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_Announce_Description text.</summary>
+        public static string MossRewardItem_Announce_Description => ResourceManager.GetString("MossRewardItem_Announce_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_ExcellentChancePercentage_Caption text.</summary>
+        public static string MossRewardItem_ExcellentChancePercentage_Caption => ResourceManager.GetString("MossRewardItem_ExcellentChancePercentage_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_ExcellentChancePercentage_Description text.</summary>
+        public static string MossRewardItem_ExcellentChancePercentage_Description => ResourceManager.GetString("MossRewardItem_ExcellentChancePercentage_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_ItemGroup_Caption text.</summary>
+        public static string MossRewardItem_ItemGroup_Caption => ResourceManager.GetString("MossRewardItem_ItemGroup_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_ItemGroup_Description text.</summary>
+        public static string MossRewardItem_ItemGroup_Description => ResourceManager.GetString("MossRewardItem_ItemGroup_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_ItemNumber_Caption text.</summary>
+        public static string MossRewardItem_ItemNumber_Caption => ResourceManager.GetString("MossRewardItem_ItemNumber_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_ItemNumber_Description text.</summary>
+        public static string MossRewardItem_ItemNumber_Description => ResourceManager.GetString("MossRewardItem_ItemNumber_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_LuckChancePercentage_Caption text.</summary>
+        public static string MossRewardItem_LuckChancePercentage_Caption => ResourceManager.GetString("MossRewardItem_LuckChancePercentage_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_LuckChancePercentage_Description text.</summary>
+        public static string MossRewardItem_LuckChancePercentage_Description => ResourceManager.GetString("MossRewardItem_LuckChancePercentage_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_MaximumAdditionalOptionLevel_Caption text.</summary>
+        public static string MossRewardItem_MaximumAdditionalOptionLevel_Caption => ResourceManager.GetString("MossRewardItem_MaximumAdditionalOptionLevel_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_MaximumAdditionalOptionLevel_Description text.</summary>
+        public static string MossRewardItem_MaximumAdditionalOptionLevel_Description => ResourceManager.GetString("MossRewardItem_MaximumAdditionalOptionLevel_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_MaximumExcellentOptions_Caption text.</summary>
+        public static string MossRewardItem_MaximumExcellentOptions_Caption => ResourceManager.GetString("MossRewardItem_MaximumExcellentOptions_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_MaximumExcellentOptions_Description text.</summary>
+        public static string MossRewardItem_MaximumExcellentOptions_Description => ResourceManager.GetString("MossRewardItem_MaximumExcellentOptions_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_MaximumLevel_Caption text.</summary>
+        public static string MossRewardItem_MaximumLevel_Caption => ResourceManager.GetString("MossRewardItem_MaximumLevel_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_MaximumLevel_Description text.</summary>
+        public static string MossRewardItem_MaximumLevel_Description => ResourceManager.GetString("MossRewardItem_MaximumLevel_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_MinimumAdditionalOptionLevel_Caption text.</summary>
+        public static string MossRewardItem_MinimumAdditionalOptionLevel_Caption => ResourceManager.GetString("MossRewardItem_MinimumAdditionalOptionLevel_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_MinimumAdditionalOptionLevel_Description text.</summary>
+        public static string MossRewardItem_MinimumAdditionalOptionLevel_Description => ResourceManager.GetString("MossRewardItem_MinimumAdditionalOptionLevel_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_MinimumExcellentOptions_Caption text.</summary>
+        public static string MossRewardItem_MinimumExcellentOptions_Caption => ResourceManager.GetString("MossRewardItem_MinimumExcellentOptions_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_MinimumExcellentOptions_Description text.</summary>
+        public static string MossRewardItem_MinimumExcellentOptions_Description => ResourceManager.GetString("MossRewardItem_MinimumExcellentOptions_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_MinimumLevel_Caption text.</summary>
+        public static string MossRewardItem_MinimumLevel_Caption => ResourceManager.GetString("MossRewardItem_MinimumLevel_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_MinimumLevel_Description text.</summary>
+        public static string MossRewardItem_MinimumLevel_Description => ResourceManager.GetString("MossRewardItem_MinimumLevel_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_SkillChancePercentage_Caption text.</summary>
+        public static string MossRewardItem_SkillChancePercentage_Caption => ResourceManager.GetString("MossRewardItem_SkillChancePercentage_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_SkillChancePercentage_Description text.</summary>
+        public static string MossRewardItem_SkillChancePercentage_Description => ResourceManager.GetString("MossRewardItem_SkillChancePercentage_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_Weight_Caption text.</summary>
+        public static string MossRewardItem_Weight_Caption => ResourceManager.GetString("MossRewardItem_Weight_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_Weight_Description text.</summary>
+        public static string MossRewardItem_Weight_Description => ResourceManager.GetString("MossRewardItem_Weight_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantConfiguration_MerchantNumber_Description text.</summary>
+        public static string MossMerchantConfiguration_MerchantNumber_Description => ResourceManager.GetString("MossMerchantConfiguration_MerchantNumber_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantConfiguration_MerchantNumber_Name text.</summary>
+        public static string MossMerchantConfiguration_MerchantNumber_Name => ResourceManager.GetString("MossMerchantConfiguration_MerchantNumber_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantSchedule_EndMessage text.</summary>
+        public static string MossMerchantSchedule_EndMessage => ResourceManager.GetString("MossMerchantSchedule_EndMessage", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantSchedule_StartMessage text.</summary>
+        public static string MossMerchantSchedule_StartMessage => ResourceManager.GetString("MossMerchantSchedule_StartMessage", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantConfiguration_Defaults_Caption text.</summary>
+        public static string MossMerchantConfiguration_Defaults_Caption => ResourceManager.GetString("MossMerchantConfiguration_Defaults_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantConfiguration_Defaults_Description text.</summary>
+        public static string MossMerchantConfiguration_Defaults_Description => ResourceManager.GetString("MossMerchantConfiguration_Defaults_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantConfiguration_Editor_Caption text.</summary>
+        public static string MossMerchantConfiguration_Editor_Caption => ResourceManager.GetString("MossMerchantConfiguration_Editor_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantConfiguration_Editor_Description text.</summary>
+        public static string MossMerchantConfiguration_Editor_Description => ResourceManager.GetString("MossMerchantConfiguration_Editor_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantConfiguration_ResetToDefaults text.</summary>
+        public static string MossMerchantConfiguration_ResetToDefaults => ResourceManager.GetString("MossMerchantConfiguration_ResetToDefaults", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantConfiguration_ResetQuestion text.</summary>
+        public static string MossMerchantConfiguration_ResetQuestion => ResourceManager.GetString("MossMerchantConfiguration_ResetQuestion", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_ClearOverrides_Caption text.</summary>
+        public static string MossRewardItem_ClearOverrides_Caption => ResourceManager.GetString("MossRewardItem_ClearOverrides_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_Overrides_Caption text.</summary>
+        public static string MossRewardItem_Overrides_Caption => ResourceManager.GetString("MossRewardItem_Overrides_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized MossRewardItem_Overrides_Description text.</summary>
+        public static string MossRewardItem_Overrides_Description => ResourceManager.GetString("MossRewardItem_Overrides_Description", resourceCulture)!;
     }
 }
